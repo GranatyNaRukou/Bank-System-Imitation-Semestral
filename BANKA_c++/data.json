@@ -1,0 +1,476 @@
+{
+  "project": {
+    "name": "BankSystem",
+    "language": "C++",
+    "standard": "C++17",
+    "type": "Windows desktop GUI application",
+    "entryPoint": {
+      "file": "main.cpp",
+      "function": "WinMain",
+      "calls": "runBankWindow"
+    },
+    "build": {
+      "file": "CMakeLists.txt",
+      "target": "BankSystem",
+      "output": "build/BankSystem.exe",
+      "generator": "MinGW Makefiles",
+      "linkedLibraries": [
+        "user32",
+        "gdi32"
+      ],
+      "sourceFiles": [
+        "main.cpp",
+        "gui/BankWindow.cpp",
+        "core/Bank.cpp",
+        "models/Account.cpp",
+        "models/CheckingAcc.cpp",
+        "models/Client.cpp",
+        "models/SavingsAcc.cpp",
+        "models/Transaction.cpp",
+        "services/FileService.cpp",
+        "services/InputValidator.cpp",
+        "utils/IdGenerator.cpp",
+        "utils/TimeUtils.cpp"
+      ]
+    },
+    "dataFiles": [
+      {
+        "path": "accounts.txt",
+        "purpose": "Stores accounts, transactions, clients, roles, passwords and client-account links"
+      }
+    ]
+  },
+  "folders": {
+    "core": {
+      "purpose": "Main bank domain logic",
+      "files": [
+        "core/Bank.h",
+        "core/Bank.cpp"
+      ]
+    },
+    "models": {
+      "purpose": "Business entities",
+      "files": [
+        "models/Account.h",
+        "models/Account.cpp",
+        "models/CheckingAcc.h",
+        "models/CheckingAcc.cpp",
+        "models/SavingsAcc.h",
+        "models/SavingsAcc.cpp",
+        "models/Client.h",
+        "models/Client.cpp",
+        "models/Transaction.h",
+        "models/Transaction.cpp"
+      ]
+    },
+    "services": {
+      "purpose": "Supporting application services",
+      "files": [
+        "services/FileService.h",
+        "services/FileService.cpp",
+        "services/InputValidator.h",
+        "services/InputValidator.cpp"
+      ]
+    },
+    "gui": {
+      "purpose": "WinAPI user interface",
+      "files": [
+        "gui/BankWindow.h",
+        "gui/BankWindow.cpp"
+      ]
+    },
+    "utils": {
+      "purpose": "Small helper utilities",
+      "files": [
+        "utils/IdGenerator.h",
+        "utils/IdGenerator.cpp",
+        "utils/TimeUtils.h",
+        "utils/TimeUtils.cpp"
+      ]
+    },
+    ".vscode": {
+      "purpose": "VS Code build and debug configuration",
+      "files": [
+        ".vscode/tasks.json",
+        ".vscode/launch.json",
+        ".vscode/settings.json"
+      ]
+    }
+  },
+  "classes": {
+    "Bank": {
+      "files": [
+        "core/Bank.h",
+        "core/Bank.cpp"
+      ],
+      "responsibility": "Owns all clients and accounts and provides banking operations",
+      "owns": {
+        "clients": "std::vector<Client>",
+        "accounts": "std::vector<std::unique_ptr<Account>>"
+      },
+      "privateMethods": [
+        "detachAccountFromClients(int accountId)",
+        "createCheckingAccount(double initialBalance)",
+        "createSavingsAccount(double initialBalance, double interestRate)"
+      ],
+      "publicMethods": [
+        "addClient(const Client& client)",
+        "addAccount(std::unique_ptr<Account> account)",
+        "clear()",
+        "getClients() const",
+        "getAccounts() const",
+        "findClientById(int id)",
+        "findClientById(int id) const",
+        "findClientByEmail(const std::string& email)",
+        "authenticateClient(const std::string& email, const std::string& password)",
+        "findAccountById(int id)",
+        "findAccountById(int id) const",
+        "registerClient(...)",
+        "ensureDefaultAdmin()",
+        "createCheckingAccountForClient(int clientId, double initialBalance)",
+        "createSavingsAccountForClient(int clientId, double initialBalance, double interestRate)",
+        "transfer(int fromId, int toId, double amount)",
+        "setAccountFrozen(int accountId, bool frozen)",
+        "deleteAccount(int accountId)",
+        "deleteClientAccount(int clientId, int accountId)",
+        "depositToAccount(int accountId, double amount)",
+        "withdrawFromAccount(int accountId, double amount)",
+        "printAccountHistory(int accountId)"
+      ],
+      "dependsOn": [
+        "Client",
+        "Account",
+        "CheckingAccount",
+        "SavingsAccount",
+        "IdGenerator"
+      ]
+    },
+    "Client": {
+      "files": [
+        "models/Client.h",
+        "models/Client.cpp"
+      ],
+      "responsibility": "Represents a registered bank client and stores account IDs",
+      "fields": {
+        "id": "int",
+        "firstName": "std::string",
+        "lastName": "std::string",
+        "birthNumber": "std::string",
+        "address": "std::string",
+        "phone": "std::string",
+        "email": "std::string",
+        "password": "std::string",
+        "role": "std::string",
+        "accountIds": "std::vector<int>"
+      },
+      "methods": [
+        "getId() const",
+        "getFirstName() const",
+        "getLastName() const",
+        "getBirthNumber() const",
+        "getAddress() const",
+        "getPhone() const",
+        "getEmail() const",
+        "getPassword() const",
+        "getRole() const",
+        "isAdmin() const",
+        "checkPassword(const std::string& password) const",
+        "addAccountId(int accountId)",
+        "removeAccountId(int accountId)",
+        "hasAccountId(int accountId) const",
+        "getAccountIds() const"
+      ]
+    },
+    "Account": {
+      "files": [
+        "models/Account.h",
+        "models/Account.cpp"
+      ],
+      "responsibility": "Abstract base class for bank accounts",
+      "abstract": true,
+      "fields": {
+        "id": "int",
+        "balance": "double",
+        "frozen": "bool",
+        "transactions": "std::vector<Transaction>"
+      },
+      "methods": [
+        "getId() const",
+        "getBalance() const",
+        "isFrozen() const",
+        "setFrozen(bool frozen)",
+        "getType() const",
+        "getTransactions() const",
+        "deposit(double amount)",
+        "deposit(double amount, int otherAccId)",
+        "withdraw(double amount)",
+        "withdraw(double amount, int otherAccId)",
+        "addTransaction(const Transaction& transaction)",
+        "printHistory() const"
+      ],
+      "protectedMethods": [
+        "nextTransactionId() const"
+      ]
+    },
+    "CheckingAccount": {
+      "files": [
+        "models/CheckingAcc.h",
+        "models/CheckingAcc.cpp"
+      ],
+      "inheritsFrom": "Account",
+      "responsibility": "Checking account with overdraft limit",
+      "overrides": [
+        "withdraw(double amount)",
+        "withdraw(double amount, int otherAccId)",
+        "getType() const"
+      ],
+      "rules": [
+        "Balance may go down to -500",
+        "Frozen account cannot withdraw"
+      ]
+    },
+    "SavingsAccount": {
+      "files": [
+        "models/SavingsAcc.h",
+        "models/SavingsAcc.cpp"
+      ],
+      "inheritsFrom": "Account",
+      "responsibility": "Savings account with interest rate",
+      "fields": {
+        "interestRate": "double"
+      },
+      "methods": [
+        "applyInterest()",
+        "getInterestRate() const",
+        "getType() const"
+      ]
+    },
+    "Transaction": {
+      "files": [
+        "models/Transaction.h",
+        "models/Transaction.cpp"
+      ],
+      "responsibility": "Represents one deposit, withdrawal or transfer event",
+      "enum": {
+        "TransactionType": [
+          "Deposit",
+          "Withdraw",
+          "Transfer"
+        ]
+      },
+      "fields": {
+        "id": "int",
+        "type": "TransactionType",
+        "amount": "double",
+        "otherAccId": "int",
+        "timestamp": "std::time_t"
+      }
+    },
+    "FileService": {
+      "files": [
+        "services/FileService.h",
+        "services/FileService.cpp"
+      ],
+      "responsibility": "Persists the full bank state to accounts.txt and loads it back",
+      "methods": [
+        "saveBank(const Bank& bank, const std::string& filename)",
+        "loadBank(Bank& bank, const std::string& filename)"
+      ],
+      "fileFormatRecords": [
+        "ACCOUNT;id;type;balance;active_or_frozen;optional_interest_rate",
+        "TX;accountId;transactionId;type;amount;otherAccountId;timestamp",
+        "CLIENT;id;firstName;lastName;birthNumber;address;phone;email;password;role;accountIds"
+      ]
+    },
+    "InputValidator": {
+      "files": [
+        "services/InputValidator.h",
+        "services/InputValidator.cpp"
+      ],
+      "responsibility": "Validates registration form input using std::regex",
+      "methods": [
+        "isValidName(const std::string& value)",
+        "isValidBirthNumber(const std::string& value)",
+        "isValidAddress(const std::string& value)",
+        "isValidPhone(const std::string& value)",
+        "isValidEmail(const std::string& value)",
+        "isValidPassword(const std::string& value)"
+      ],
+      "regexRules": {
+        "name": "ASCII letters plus spaces, apostrophes and hyphens; 2-50 chars",
+        "birthNumber": "YYMMDD/XXX or YYMMDD/XXXX, slash optional",
+        "address": "5-80 ASCII letters, digits, spaces and common address punctuation",
+        "phone": "123 456 789 or +420 123 456 789",
+        "email": "basic local@domain.tld format",
+        "password": "minimum 6 characters"
+      }
+    },
+    "IdGenerator": {
+      "files": [
+        "utils/IdGenerator.h",
+        "utils/IdGenerator.cpp"
+      ],
+      "responsibility": "Generates unique client and account IDs",
+      "state": {
+        "clientId": "static int, starts at 100000",
+        "accountId": "static int, starts at 100000000"
+      },
+      "methods": [
+        "getNextClientId()",
+        "getNextAccountId()",
+        "ensureNextClientIdAfter(int id)",
+        "ensureNextAccountIdAfter(int id)"
+      ]
+    },
+    "TimeUtils": {
+      "files": [
+        "utils/TimeUtils.h",
+        "utils/TimeUtils.cpp"
+      ],
+      "responsibility": "Formats std::time_t values for display",
+      "methods": [
+        "formatTime(std::time_t timestamp)"
+      ]
+    },
+    "BankWindow": {
+      "files": [
+        "gui/BankWindow.h",
+        "gui/BankWindow.cpp"
+      ],
+      "responsibility": "WinAPI GUI layer for login, registration, admin panel and client panel",
+      "publicFunction": "runBankWindow(HINSTANCE instance, int showCommand)",
+      "screens": [
+        "Start screen with Login and Register buttons",
+        "Login form",
+        "Registration form",
+        "Admin client/account management panel",
+        "Client account panel"
+      ],
+      "uses": [
+        "Bank",
+        "FileService",
+        "InputValidator",
+        "SavingsAccount",
+        "TimeUtils"
+      ]
+    }
+  },
+  "relationships": [
+    {
+      "from": "main.cpp",
+      "to": "BankWindow",
+      "type": "starts GUI"
+    },
+    {
+      "from": "BankWindow",
+      "to": "Bank",
+      "type": "calls domain operations"
+    },
+    {
+      "from": "BankWindow",
+      "to": "FileService",
+      "type": "loads and saves data"
+    },
+    {
+      "from": "BankWindow",
+      "to": "InputValidator",
+      "type": "validates registration input"
+    },
+    {
+      "from": "Bank",
+      "to": "Client",
+      "type": "stores clients by value"
+    },
+    {
+      "from": "Bank",
+      "to": "Account",
+      "type": "owns accounts through std::unique_ptr"
+    },
+    {
+      "from": "Client",
+      "to": "Account",
+      "type": "references accounts by ID only"
+    },
+    {
+      "from": "CheckingAccount",
+      "to": "Account",
+      "type": "inherits from"
+    },
+    {
+      "from": "SavingsAccount",
+      "to": "Account",
+      "type": "inherits from"
+    },
+    {
+      "from": "Account",
+      "to": "Transaction",
+      "type": "contains transaction history"
+    },
+    {
+      "from": "FileService",
+      "to": "Bank",
+      "type": "serializes and hydrates"
+    },
+    {
+      "from": "Bank",
+      "to": "IdGenerator",
+      "type": "requests new IDs"
+    },
+    {
+      "from": "Account",
+      "to": "TimeUtils",
+      "type": "formats transaction timestamps for console history"
+    },
+    {
+      "from": "BankWindow",
+      "to": "TimeUtils",
+      "type": "formats transaction timestamps for GUI history"
+    }
+  ],
+  "runtimeFlows": {
+    "startup": [
+      "WinMain calls runBankWindow",
+      "BankWindow creates the main WinAPI window",
+      "FileService::loadBank loads accounts.txt",
+      "Bank::ensureDefaultAdmin creates admin/admin if missing",
+      "Start screen displays Login and Register buttons"
+    ],
+    "registration": [
+      "User opens Register form",
+      "BankWindow reads registration fields",
+      "InputValidator validates name, birth number, address, phone, email and password",
+      "Bank::registerClient creates Client",
+      "Bank::createCheckingAccountForClient creates initial checking account",
+      "FileService::saveBank writes accounts.txt"
+    ],
+    "login": [
+      "User enters email and password",
+      "Bank::authenticateClient finds client by email",
+      "Client::checkPassword compares password",
+      "Admin role opens admin panel",
+      "Client role opens client panel"
+    ],
+    "adminAccountManagement": [
+      "Admin selects a client",
+      "GUI reads selected Client account IDs",
+      "Bank::findAccountById resolves each account ID",
+      "Admin can create, freeze, unfreeze, delete, deposit, withdraw or apply interest"
+    ],
+    "clientTransfer": [
+      "Client selects one of their account IDs",
+      "GUI resolves it through Bank::findAccountById",
+      "Client enters target account ID and amount",
+      "Bank::transfer validates accounts, frozen state and balance",
+      "Account transaction histories are updated",
+      "FileService::saveBank persists changes"
+    ]
+  },
+  "importantDesignNotes": [
+    "Bank is the owner of accounts through std::unique_ptr<Account>.",
+    "Client stores only account IDs, not Account pointers.",
+    "FileService owns the file format and persistence logic.",
+    "BankWindow.cpp keeps GUI helper functions private inside an anonymous namespace.",
+    "InputValidator uses std::regex to enforce registration formats.",
+    "The current money type is double; a stricter banking system should eventually use integer cents."
+  ]
+}

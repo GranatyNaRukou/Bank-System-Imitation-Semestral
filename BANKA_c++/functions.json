@@ -1,0 +1,1306 @@
+{
+  "project": "BankSystem",
+  "purpose": "Function-level call and data-operation map for JSON Crack",
+  "legend": {
+    "scope": "Class name or anonymous namespace/global scope where the function lives",
+    "operatesOn": "Important parameters, fields, globals or controls used or modified by the function",
+    "calls": "Important project functions or external library calls used by the function",
+    "calledBy": "Important project functions that call this function"
+  },
+  "modules": {
+    "main.cpp": {
+      "functions": [
+        "WinMain"
+      ]
+    },
+    "gui/BankWindow.cpp": {
+      "scope": "anonymous namespace plus runBankWindow",
+      "functions": [
+        "getText",
+        "setText",
+        "parseDouble",
+        "parseInt",
+        "formatMoney",
+        "transactionTypeToText",
+        "applyFont",
+        "addControl",
+        "addLabel",
+        "addEdit",
+        "addButton",
+        "clearControls",
+        "setStatus",
+        "saveAll",
+        "loadInitialData",
+        "buildHistoryText",
+        "selectedAdminClient",
+        "selectedAccountFromList",
+        "selectedAdminAccount",
+        "selectedUserAccount",
+        "refreshAdminAccounts",
+        "refreshAdminInfo",
+        "refreshAdminClients",
+        "login",
+        "registerClient",
+        "addCheckingAccount",
+        "addSavingsAccount",
+        "setSelectedFrozen",
+        "deleteSelectedAccount",
+        "adjustSelectedAccount",
+        "applyInterestToSelected",
+        "refreshUserAccounts",
+        "refreshUserPanel",
+        "userTransfer",
+        "logout",
+        "showStartPanel",
+        "showLoginForm",
+        "showRegisterForm",
+        "showAdminPanel",
+        "showUserPanel",
+        "windowProcedure",
+        "runBankWindow"
+      ]
+    },
+    "core/Bank.cpp": {
+      "class": "Bank",
+      "functions": [
+        "detachAccountFromClients",
+        "addClient",
+        "addAccount",
+        "clear",
+        "getClients",
+        "getAccounts",
+        "findClientById",
+        "findClientById const",
+        "findClientByEmail",
+        "authenticateClient",
+        "findAccountById",
+        "findAccountById const",
+        "registerClient",
+        "ensureDefaultAdmin",
+        "createCheckingAccount",
+        "createSavingsAccount",
+        "createCheckingAccountForClient",
+        "createSavingsAccountForClient",
+        "transfer",
+        "setAccountFrozen",
+        "deleteAccount",
+        "deleteClientAccount",
+        "depositToAccount",
+        "withdrawFromAccount",
+        "printAccountHistory"
+      ]
+    },
+    "models": {
+      "classes": [
+        "Client",
+        "Account",
+        "CheckingAccount",
+        "SavingsAccount",
+        "Transaction"
+      ]
+    },
+    "services": {
+      "classes": [
+        "FileService",
+        "InputValidator"
+      ]
+    },
+    "utils": {
+      "classes": [
+        "IdGenerator",
+        "TimeUtils"
+      ]
+    }
+  },
+  "functions": [
+    {
+      "id": "main.WinMain",
+      "scope": "global",
+      "file": "main.cpp",
+      "signature": "int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int showCommand)",
+      "parameters": ["instance", "showCommand"],
+      "operatesOn": ["Windows application entry point"],
+      "calls": ["BankWindow.runBankWindow"],
+      "calledBy": ["Windows runtime"]
+    },
+    {
+      "id": "BankWindow.runBankWindow",
+      "scope": "global",
+      "file": "gui/BankWindow.cpp",
+      "signature": "int runBankWindow(HINSTANCE instance, int showCommand)",
+      "parameters": ["instance", "showCommand"],
+      "operatesOn": ["WNDCLASSA windowClass", "HWND window", "MSG message"],
+      "calls": ["RegisterClassA", "CreateWindowExA", "ShowWindow", "UpdateWindow", "GetMessageA", "TranslateMessage", "DispatchMessageA", "BankWindow.windowProcedure"],
+      "calledBy": ["main.WinMain"]
+    },
+    {
+      "id": "BankWindow.windowProcedure",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "LRESULT CALLBACK windowProcedure(HWND window, UINT message, WPARAM wParam, LPARAM lParam)",
+      "parameters": ["window", "message", "wParam", "lParam"],
+      "operatesOn": ["mainWindow", "guiFont", "WM_CREATE", "WM_COMMAND", "WM_CLOSE", "WM_DESTROY"],
+      "calls": ["BankWindow.loadInitialData", "BankWindow.showStartPanel", "BankWindow.showLoginForm", "BankWindow.showRegisterForm", "BankWindow.login", "BankWindow.registerClient", "BankWindow.refreshAdminAccounts", "BankWindow.refreshAdminInfo", "BankWindow.refreshUserPanel", "BankWindow.addCheckingAccount", "BankWindow.addSavingsAccount", "BankWindow.setSelectedFrozen", "BankWindow.deleteSelectedAccount", "BankWindow.adjustSelectedAccount", "BankWindow.applyInterestToSelected", "BankWindow.saveAll", "BankWindow.logout", "BankWindow.userTransfer", "BankWindow.refreshUserAccounts", "BankWindow.clearControls", "DestroyWindow", "PostQuitMessage", "DefWindowProcA"],
+      "calledBy": ["Windows message loop from BankWindow.runBankWindow"]
+    },
+    {
+      "id": "BankWindow.getText",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "std::string getText(HWND window)",
+      "parameters": ["window"],
+      "operatesOn": ["HWND edit/control text"],
+      "calls": ["GetWindowTextLengthA", "GetWindowTextA", "std::string::resize"],
+      "calledBy": ["BankWindow.parseDouble", "BankWindow.parseInt", "BankWindow.login", "BankWindow.registerClient"]
+    },
+    {
+      "id": "BankWindow.setText",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void setText(HWND window, const std::string& text)",
+      "parameters": ["window", "text"],
+      "operatesOn": ["HWND static/edit/control text"],
+      "calls": ["SetWindowTextA"],
+      "calledBy": ["BankWindow.setStatus", "BankWindow.refreshAdminAccounts", "BankWindow.refreshAdminInfo", "BankWindow.refreshUserPanel"]
+    },
+    {
+      "id": "BankWindow.parseDouble",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "bool parseDouble(HWND window, double& value)",
+      "parameters": ["window", "value"],
+      "operatesOn": ["value output reference", "control text"],
+      "calls": ["BankWindow.getText", "std::stod"],
+      "calledBy": ["BankWindow.addCheckingAccount", "BankWindow.addSavingsAccount", "BankWindow.adjustSelectedAccount", "BankWindow.userTransfer"]
+    },
+    {
+      "id": "BankWindow.parseInt",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "bool parseInt(HWND window, int& value)",
+      "parameters": ["window", "value"],
+      "operatesOn": ["value output reference", "control text"],
+      "calls": ["BankWindow.getText", "std::stoi"],
+      "calledBy": ["BankWindow.userTransfer"]
+    },
+    {
+      "id": "BankWindow.formatMoney",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "std::string formatMoney(double value)",
+      "parameters": ["value"],
+      "operatesOn": ["money display text"],
+      "calls": ["std::ostringstream", "std::fixed", "std::setprecision"],
+      "calledBy": ["BankWindow.buildHistoryText", "BankWindow.refreshAdminAccounts", "BankWindow.refreshAdminInfo", "BankWindow.refreshUserAccounts", "BankWindow.refreshUserPanel"]
+    },
+    {
+      "id": "BankWindow.transactionTypeToText",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "std::string transactionTypeToText(TransactionType type)",
+      "parameters": ["type"],
+      "operatesOn": ["TransactionType enum"],
+      "calls": [],
+      "calledBy": ["BankWindow.buildHistoryText"]
+    },
+    {
+      "id": "BankWindow.applyFont",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void applyFont(HWND window)",
+      "parameters": ["window"],
+      "operatesOn": ["guiFont", "HWND control"],
+      "calls": ["SendMessageA"],
+      "calledBy": ["BankWindow.addControl"]
+    },
+    {
+      "id": "BankWindow.addControl",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "HWND addControl(const char* className, const char* text, DWORD style, int id, int x, int y, int width, int height, DWORD exStyle)",
+      "parameters": ["className", "text", "style", "id", "x", "y", "width", "height", "exStyle"],
+      "operatesOn": ["mainWindow", "controls vector"],
+      "calls": ["CreateWindowExA", "GetModuleHandleA", "BankWindow.applyFont", "std::vector<HWND>::push_back"],
+      "calledBy": ["BankWindow.addLabel", "BankWindow.addEdit", "BankWindow.addButton", "BankWindow.showAdminPanel", "BankWindow.showUserPanel"]
+    },
+    {
+      "id": "BankWindow.addLabel",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "HWND addLabel(const char* text, int x, int y, int width, int height, int id)",
+      "parameters": ["text", "x", "y", "width", "height", "id"],
+      "operatesOn": ["mainWindow", "STATIC WinAPI control"],
+      "calls": ["BankWindow.addControl"],
+      "calledBy": ["BankWindow.showStartPanel", "BankWindow.showLoginForm", "BankWindow.showRegisterForm", "BankWindow.showAdminPanel", "BankWindow.showUserPanel"]
+    },
+    {
+      "id": "BankWindow.addEdit",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "HWND addEdit(const char* text, int id, int x, int y, int width, int height, DWORD extraStyle)",
+      "parameters": ["text", "id", "x", "y", "width", "height", "extraStyle"],
+      "operatesOn": ["mainWindow", "EDIT WinAPI control"],
+      "calls": ["BankWindow.addControl"],
+      "calledBy": ["BankWindow.showLoginForm", "BankWindow.showRegisterForm", "BankWindow.showAdminPanel", "BankWindow.showUserPanel"]
+    },
+    {
+      "id": "BankWindow.addButton",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "HWND addButton(const char* text, int id, int x, int y, int width, int height)",
+      "parameters": ["text", "id", "x", "y", "width", "height"],
+      "operatesOn": ["mainWindow", "BUTTON WinAPI control"],
+      "calls": ["BankWindow.addControl"],
+      "calledBy": ["BankWindow.showStartPanel", "BankWindow.showLoginForm", "BankWindow.showRegisterForm", "BankWindow.showAdminPanel", "BankWindow.showUserPanel"]
+    },
+    {
+      "id": "BankWindow.clearControls",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void clearControls()",
+      "parameters": [],
+      "operatesOn": ["controls vector", "all cached HWND variables"],
+      "calls": ["DestroyWindow", "std::vector<HWND>::clear"],
+      "calledBy": ["BankWindow.showStartPanel", "BankWindow.showLoginForm", "BankWindow.showRegisterForm", "BankWindow.showAdminPanel", "BankWindow.showUserPanel", "BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.setStatus",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void setStatus(const std::string& message)",
+      "parameters": ["message"],
+      "operatesOn": ["statusLabel"],
+      "calls": ["BankWindow.setText"],
+      "calledBy": ["BankWindow.login", "BankWindow.registerClient", "BankWindow.addCheckingAccount", "BankWindow.addSavingsAccount", "BankWindow.setSelectedFrozen", "BankWindow.deleteSelectedAccount", "BankWindow.adjustSelectedAccount", "BankWindow.applyInterestToSelected", "BankWindow.userTransfer", "BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.saveAll",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void saveAll()",
+      "parameters": [],
+      "operatesOn": ["bank global", "dataFile"],
+      "calls": ["FileService.saveBank"],
+      "calledBy": ["BankWindow.loadInitialData", "BankWindow.registerClient", "BankWindow.addCheckingAccount", "BankWindow.addSavingsAccount", "BankWindow.setSelectedFrozen", "BankWindow.deleteSelectedAccount", "BankWindow.adjustSelectedAccount", "BankWindow.applyInterestToSelected", "BankWindow.userTransfer", "BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.loadInitialData",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void loadInitialData()",
+      "parameters": [],
+      "operatesOn": ["bank global", "dataFile"],
+      "calls": ["FileService.loadBank", "Bank.ensureDefaultAdmin", "BankWindow.saveAll"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.buildHistoryText",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "std::string buildHistoryText(Account* account)",
+      "parameters": ["account"],
+      "operatesOn": ["account transactions", "transaction amount/type/otherAccId/timestamp"],
+      "calls": ["Account.getTransactions", "Transaction.getId", "Transaction.getType", "Transaction.getAmount", "Transaction.getOtherAccId", "Transaction.getTimestamp", "BankWindow.transactionTypeToText", "BankWindow.formatMoney", "TimeUtils.formatTime"],
+      "calledBy": ["BankWindow.refreshAdminInfo", "BankWindow.refreshUserPanel"]
+    },
+    {
+      "id": "BankWindow.selectedAdminClient",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "Client* selectedAdminClient()",
+      "parameters": [],
+      "operatesOn": ["clientList", "bank global"],
+      "calls": ["SendMessageA", "Bank.findClientById"],
+      "calledBy": ["BankWindow.refreshAdminAccounts", "BankWindow.refreshAdminInfo", "BankWindow.addCheckingAccount", "BankWindow.addSavingsAccount", "BankWindow.deleteSelectedAccount"]
+    },
+    {
+      "id": "BankWindow.selectedAccountFromList",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "Account* selectedAccountFromList(HWND list)",
+      "parameters": ["list"],
+      "operatesOn": ["account list HWND", "bank global"],
+      "calls": ["SendMessageA", "Bank.findAccountById"],
+      "calledBy": ["BankWindow.selectedAdminAccount", "BankWindow.selectedUserAccount"]
+    },
+    {
+      "id": "BankWindow.selectedAdminAccount",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "Account* selectedAdminAccount()",
+      "parameters": [],
+      "operatesOn": ["accountList"],
+      "calls": ["BankWindow.selectedAccountFromList"],
+      "calledBy": ["BankWindow.refreshAdminInfo", "BankWindow.setSelectedFrozen", "BankWindow.deleteSelectedAccount", "BankWindow.adjustSelectedAccount", "BankWindow.applyInterestToSelected"]
+    },
+    {
+      "id": "BankWindow.selectedUserAccount",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "Account* selectedUserAccount()",
+      "parameters": [],
+      "operatesOn": ["userAccountList"],
+      "calls": ["BankWindow.selectedAccountFromList"],
+      "calledBy": ["BankWindow.refreshUserPanel", "BankWindow.userTransfer"]
+    },
+    {
+      "id": "BankWindow.refreshAdminAccounts",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void refreshAdminAccounts()",
+      "parameters": [],
+      "operatesOn": ["accountList", "selected client accountIds", "bank global"],
+      "calls": ["SendMessageA", "BankWindow.selectedAdminClient", "Client.getAccountIds", "Bank.findAccountById", "Account.getId", "Account.getType", "Account.getBalance", "Account.isFrozen", "BankWindow.formatMoney", "BankWindow.setText"],
+      "calledBy": ["BankWindow.refreshAdminClients", "BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.refreshAdminInfo",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void refreshAdminInfo()",
+      "parameters": [],
+      "operatesOn": ["infoLabel", "historyEdit", "selected client", "selected account"],
+      "calls": ["BankWindow.selectedAdminClient", "BankWindow.selectedAdminAccount", "Client getters", "Account getters", "BankWindow.buildHistoryText", "BankWindow.setText"],
+      "calledBy": ["BankWindow.refreshAdminClients", "BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.refreshAdminClients",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void refreshAdminClients()",
+      "parameters": [],
+      "operatesOn": ["clientList", "bank clients"],
+      "calls": ["SendMessageA", "Bank.getClients", "Client getters", "Client.getAccountIds", "BankWindow.refreshAdminAccounts", "BankWindow.refreshAdminInfo"],
+      "calledBy": ["BankWindow.showAdminPanel", "BankWindow.addCheckingAccount", "BankWindow.addSavingsAccount", "BankWindow.setSelectedFrozen", "BankWindow.deleteSelectedAccount", "BankWindow.adjustSelectedAccount", "BankWindow.applyInterestToSelected"]
+    },
+    {
+      "id": "BankWindow.login",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void login()",
+      "parameters": [],
+      "operatesOn": ["loginEmailEdit", "loginPasswordEdit", "currentClient"],
+      "calls": ["BankWindow.getText", "Bank.authenticateClient", "Client.isAdmin", "BankWindow.showAdminPanel", "BankWindow.showUserPanel", "BankWindow.setStatus"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.registerClient",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void registerClient()",
+      "parameters": [],
+      "operatesOn": ["registration edit controls", "bank global"],
+      "calls": ["BankWindow.getText", "InputValidator.isValidName", "InputValidator.isValidBirthNumber", "InputValidator.isValidAddress", "InputValidator.isValidPhone", "InputValidator.isValidEmail", "InputValidator.isValidPassword", "Bank.registerClient", "Bank.createCheckingAccountForClient", "BankWindow.saveAll", "BankWindow.setStatus"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.addCheckingAccount",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void addCheckingAccount()",
+      "parameters": [],
+      "operatesOn": ["selected admin client", "initialBalanceEdit", "bank global"],
+      "calls": ["BankWindow.selectedAdminClient", "BankWindow.parseDouble", "Bank.createCheckingAccountForClient", "BankWindow.saveAll", "BankWindow.refreshAdminClients", "BankWindow.setStatus"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.addSavingsAccount",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void addSavingsAccount()",
+      "parameters": [],
+      "operatesOn": ["selected admin client", "initialBalanceEdit", "interestEdit", "bank global"],
+      "calls": ["BankWindow.selectedAdminClient", "BankWindow.parseDouble", "Bank.createSavingsAccountForClient", "BankWindow.saveAll", "BankWindow.refreshAdminClients", "BankWindow.setStatus"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.setSelectedFrozen",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void setSelectedFrozen(bool frozen)",
+      "parameters": ["frozen"],
+      "operatesOn": ["selected admin account", "bank global"],
+      "calls": ["BankWindow.selectedAdminAccount", "Account.getId", "Bank.setAccountFrozen", "BankWindow.saveAll", "BankWindow.refreshAdminClients", "BankWindow.setStatus"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.deleteSelectedAccount",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void deleteSelectedAccount()",
+      "parameters": [],
+      "operatesOn": ["selected admin client", "selected admin account", "bank global"],
+      "calls": ["BankWindow.selectedAdminClient", "BankWindow.selectedAdminAccount", "MessageBoxA", "Client.getId", "Account.getId", "Bank.deleteClientAccount", "BankWindow.saveAll", "BankWindow.refreshAdminClients", "BankWindow.setStatus"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.adjustSelectedAccount",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void adjustSelectedAccount(bool deposit)",
+      "parameters": ["deposit"],
+      "operatesOn": ["selected admin account", "adminAmountEdit", "bank global"],
+      "calls": ["BankWindow.selectedAdminAccount", "BankWindow.parseDouble", "Account.getId", "Bank.depositToAccount", "Bank.withdrawFromAccount", "BankWindow.saveAll", "BankWindow.refreshAdminClients", "BankWindow.setStatus"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.applyInterestToSelected",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void applyInterestToSelected()",
+      "parameters": [],
+      "operatesOn": ["selected admin account if SavingsAccount", "bank global"],
+      "calls": ["BankWindow.selectedAdminAccount", "dynamic_cast<SavingsAccount*>", "SavingsAccount.applyInterest", "BankWindow.saveAll", "BankWindow.refreshAdminClients", "BankWindow.setStatus"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.refreshUserAccounts",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void refreshUserAccounts()",
+      "parameters": [],
+      "operatesOn": ["userAccountList", "currentClient accountIds", "bank global"],
+      "calls": ["SendMessageA", "Client.getAccountIds", "Bank.findAccountById", "Account getters", "BankWindow.formatMoney"],
+      "calledBy": ["BankWindow.showUserPanel", "BankWindow.userTransfer", "BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.refreshUserPanel",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void refreshUserPanel()",
+      "parameters": [],
+      "operatesOn": ["currentClient", "selected user account", "infoLabel", "historyEdit"],
+      "calls": ["BankWindow.selectedUserAccount", "Client getters", "Client.getAccountIds", "Account getters", "BankWindow.buildHistoryText", "BankWindow.setText"],
+      "calledBy": ["BankWindow.showUserPanel", "BankWindow.userTransfer", "BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.userTransfer",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void userTransfer()",
+      "parameters": [],
+      "operatesOn": ["selected user account", "userToEdit", "userAmountEdit", "bank global"],
+      "calls": ["BankWindow.selectedUserAccount", "BankWindow.parseInt", "BankWindow.parseDouble", "Account.getId", "Bank.transfer", "BankWindow.saveAll", "BankWindow.refreshUserAccounts", "BankWindow.refreshUserPanel", "BankWindow.setStatus"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.logout",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void logout()",
+      "parameters": [],
+      "operatesOn": ["currentClient"],
+      "calls": ["BankWindow.showStartPanel"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.showStartPanel",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void showStartPanel()",
+      "parameters": [],
+      "operatesOn": ["mainWindow", "statusLabel"],
+      "calls": ["BankWindow.clearControls", "SetWindowTextA", "BankWindow.addLabel", "BankWindow.addButton"],
+      "calledBy": ["BankWindow.logout", "BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.showLoginForm",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void showLoginForm()",
+      "parameters": [],
+      "operatesOn": ["loginEmailEdit", "loginPasswordEdit", "statusLabel"],
+      "calls": ["BankWindow.clearControls", "SetWindowTextA", "BankWindow.addLabel", "BankWindow.addEdit", "BankWindow.addButton"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.showRegisterForm",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void showRegisterForm()",
+      "parameters": [],
+      "operatesOn": ["registration edit HWND variables", "statusLabel"],
+      "calls": ["BankWindow.clearControls", "SetWindowTextA", "BankWindow.addLabel", "BankWindow.addEdit", "BankWindow.addButton"],
+      "calledBy": ["BankWindow.windowProcedure"]
+    },
+    {
+      "id": "BankWindow.showAdminPanel",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void showAdminPanel()",
+      "parameters": [],
+      "operatesOn": ["clientList", "accountList", "infoLabel", "historyEdit", "admin controls", "statusLabel"],
+      "calls": ["BankWindow.clearControls", "SetWindowTextA", "BankWindow.addLabel", "BankWindow.addControl", "BankWindow.addEdit", "BankWindow.addButton", "BankWindow.refreshAdminClients"],
+      "calledBy": ["BankWindow.login"]
+    },
+    {
+      "id": "BankWindow.showUserPanel",
+      "scope": "anonymous namespace",
+      "file": "gui/BankWindow.cpp",
+      "signature": "void showUserPanel()",
+      "parameters": [],
+      "operatesOn": ["infoLabel", "userAccountList", "historyEdit", "user controls", "statusLabel"],
+      "calls": ["BankWindow.clearControls", "SetWindowTextA", "BankWindow.addControl", "BankWindow.addLabel", "BankWindow.addEdit", "BankWindow.addButton", "BankWindow.refreshUserAccounts", "BankWindow.refreshUserPanel"],
+      "calledBy": ["BankWindow.login"]
+    },
+    {
+      "id": "Bank.detachAccountFromClients",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "void Bank::detachAccountFromClients(int accountId)",
+      "parameters": ["accountId"],
+      "operatesOn": ["clients vector", "Client.accountIds"],
+      "calls": ["Client.removeAccountId"],
+      "calledBy": ["Bank.deleteAccount"]
+    },
+    {
+      "id": "Bank.addClient",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "void Bank::addClient(const Client& client)",
+      "parameters": ["client"],
+      "operatesOn": ["clients vector", "IdGenerator client counter"],
+      "calls": ["std::vector<Client>::push_back", "Client.getId", "IdGenerator.ensureNextClientIdAfter"],
+      "calledBy": ["FileService.loadBank"]
+    },
+    {
+      "id": "Bank.addAccount",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "Account* Bank::addAccount(std::unique_ptr<Account> account)",
+      "parameters": ["account"],
+      "operatesOn": ["accounts vector", "unique_ptr ownership", "IdGenerator account counter"],
+      "calls": ["std::unique_ptr::get", "std::move", "std::vector<std::unique_ptr<Account>>::push_back", "Account.getId", "IdGenerator.ensureNextAccountIdAfter"],
+      "calledBy": ["Bank.createCheckingAccount", "Bank.createSavingsAccount", "FileService.loadBank"]
+    },
+    {
+      "id": "Bank.clear",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "void Bank::clear()",
+      "parameters": [],
+      "operatesOn": ["clients vector", "accounts vector"],
+      "calls": ["std::vector::clear"],
+      "calledBy": ["FileService.loadBank"]
+    },
+    {
+      "id": "Bank.getClients",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "const std::vector<Client>& Bank::getClients() const",
+      "parameters": [],
+      "operatesOn": ["clients vector"],
+      "calls": [],
+      "calledBy": ["BankWindow.refreshAdminClients", "FileService.saveBank"]
+    },
+    {
+      "id": "Bank.getAccounts",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "const std::vector<std::unique_ptr<Account>>& Bank::getAccounts() const",
+      "parameters": [],
+      "operatesOn": ["accounts vector"],
+      "calls": [],
+      "calledBy": ["FileService.saveBank"]
+    },
+    {
+      "id": "Bank.findClientById",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "Client* Bank::findClientById(int id)",
+      "parameters": ["id"],
+      "operatesOn": ["clients vector"],
+      "calls": ["Client.getId"],
+      "calledBy": ["Bank.createCheckingAccountForClient", "Bank.createSavingsAccountForClient", "Bank.deleteClientAccount", "BankWindow.selectedAdminClient", "FileService.loadBank"]
+    },
+    {
+      "id": "Bank.findClientById.const",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "const Client* Bank::findClientById(int id) const",
+      "parameters": ["id"],
+      "operatesOn": ["clients vector read-only"],
+      "calls": ["Client.getId"],
+      "calledBy": []
+    },
+    {
+      "id": "Bank.findClientByEmail",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "Client* Bank::findClientByEmail(const std::string& email)",
+      "parameters": ["email"],
+      "operatesOn": ["clients vector"],
+      "calls": ["Client.getEmail"],
+      "calledBy": ["Bank.authenticateClient", "Bank.registerClient", "Bank.ensureDefaultAdmin"]
+    },
+    {
+      "id": "Bank.authenticateClient",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "Client* Bank::authenticateClient(const std::string& email, const std::string& password)",
+      "parameters": ["email", "password"],
+      "operatesOn": ["clients vector"],
+      "calls": ["Bank.findClientByEmail", "Client.checkPassword"],
+      "calledBy": ["BankWindow.login"]
+    },
+    {
+      "id": "Bank.findAccountById",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "Account* Bank::findAccountById(int id)",
+      "parameters": ["id"],
+      "operatesOn": ["accounts vector of unique_ptr<Account>"],
+      "calls": ["Account.getId", "std::unique_ptr::get"],
+      "calledBy": ["Bank.transfer", "Bank.setAccountFrozen", "Bank.depositToAccount", "Bank.withdrawFromAccount", "Bank.printAccountHistory", "BankWindow.selectedAccountFromList", "BankWindow.refreshAdminAccounts", "BankWindow.refreshUserAccounts", "FileService.loadBank"]
+    },
+    {
+      "id": "Bank.findAccountById.const",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "const Account* Bank::findAccountById(int id) const",
+      "parameters": ["id"],
+      "operatesOn": ["accounts vector read-only"],
+      "calls": ["Account.getId", "std::unique_ptr::get"],
+      "calledBy": []
+    },
+    {
+      "id": "Bank.registerClient",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "Client* Bank::registerClient(..., const std::string& password, const std::string& role)",
+      "parameters": ["firstName", "lastName", "birthNumber", "address", "phone", "email", "password", "role"],
+      "operatesOn": ["clients vector", "IdGenerator client counter"],
+      "calls": ["std::string::empty", "Bank.findClientByEmail", "std::vector<Client>::emplace_back", "IdGenerator.getNextClientId", "std::vector<Client>::back"],
+      "calledBy": ["BankWindow.registerClient"]
+    },
+    {
+      "id": "Bank.ensureDefaultAdmin",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "void Bank::ensureDefaultAdmin()",
+      "parameters": [],
+      "operatesOn": ["clients vector", "admin client"],
+      "calls": ["Bank.findClientByEmail", "std::vector<Client>::emplace_back", "IdGenerator.getNextClientId"],
+      "calledBy": ["BankWindow.loadInitialData"]
+    },
+    {
+      "id": "Bank.createCheckingAccount",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "CheckingAccount* Bank::createCheckingAccount(double initialBalance)",
+      "parameters": ["initialBalance"],
+      "operatesOn": ["accounts vector", "new CheckingAccount unique_ptr"],
+      "calls": ["std::make_unique<CheckingAccount>", "IdGenerator.getNextAccountId", "Bank.addAccount", "std::move", "static_cast<CheckingAccount*>"],
+      "calledBy": ["Bank.createCheckingAccountForClient"]
+    },
+    {
+      "id": "Bank.createSavingsAccount",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "SavingsAccount* Bank::createSavingsAccount(double initialBalance, double interestRate)",
+      "parameters": ["initialBalance", "interestRate"],
+      "operatesOn": ["accounts vector", "new SavingsAccount unique_ptr"],
+      "calls": ["std::make_unique<SavingsAccount>", "IdGenerator.getNextAccountId", "Bank.addAccount", "std::move", "static_cast<SavingsAccount*>"],
+      "calledBy": ["Bank.createSavingsAccountForClient"]
+    },
+    {
+      "id": "Bank.createCheckingAccountForClient",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "CheckingAccount* Bank::createCheckingAccountForClient(int clientId, double initialBalance)",
+      "parameters": ["clientId", "initialBalance"],
+      "operatesOn": ["clients vector", "accounts vector", "Client.accountIds"],
+      "calls": ["Bank.findClientById", "Bank.createCheckingAccount", "Account.getId", "Client.addAccountId"],
+      "calledBy": ["BankWindow.registerClient", "BankWindow.addCheckingAccount"]
+    },
+    {
+      "id": "Bank.createSavingsAccountForClient",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "SavingsAccount* Bank::createSavingsAccountForClient(int clientId, double initialBalance, double interestRate)",
+      "parameters": ["clientId", "initialBalance", "interestRate"],
+      "operatesOn": ["clients vector", "accounts vector", "Client.accountIds"],
+      "calls": ["Bank.findClientById", "Bank.createSavingsAccount", "Account.getId", "Client.addAccountId"],
+      "calledBy": ["BankWindow.addSavingsAccount"]
+    },
+    {
+      "id": "Bank.transfer",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "bool Bank::transfer(int fromId, int toId, double amount)",
+      "parameters": ["fromId", "toId", "amount"],
+      "operatesOn": ["source Account balance/history", "target Account balance/history"],
+      "calls": ["Bank.findAccountById", "Account.isFrozen", "Account.withdraw", "Account.deposit"],
+      "calledBy": ["BankWindow.userTransfer"]
+    },
+    {
+      "id": "Bank.setAccountFrozen",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "bool Bank::setAccountFrozen(int accountId, bool frozen)",
+      "parameters": ["accountId", "frozen"],
+      "operatesOn": ["Account.frozen"],
+      "calls": ["Bank.findAccountById", "Account.setFrozen"],
+      "calledBy": ["BankWindow.setSelectedFrozen"]
+    },
+    {
+      "id": "Bank.deleteAccount",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "bool Bank::deleteAccount(int accountId)",
+      "parameters": ["accountId"],
+      "operatesOn": ["accounts vector", "Client.accountIds"],
+      "calls": ["Account.getId", "Bank.detachAccountFromClients", "std::vector<std::unique_ptr<Account>>::erase"],
+      "calledBy": ["Bank.deleteClientAccount"]
+    },
+    {
+      "id": "Bank.deleteClientAccount",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "bool Bank::deleteClientAccount(int clientId, int accountId)",
+      "parameters": ["clientId", "accountId"],
+      "operatesOn": ["selected Client accountIds", "accounts vector"],
+      "calls": ["Bank.findClientById", "Client.hasAccountId", "Bank.deleteAccount"],
+      "calledBy": ["BankWindow.deleteSelectedAccount"]
+    },
+    {
+      "id": "Bank.depositToAccount",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "bool Bank::depositToAccount(int accountId, double amount)",
+      "parameters": ["accountId", "amount"],
+      "operatesOn": ["Account.balance", "Account.transactions"],
+      "calls": ["Bank.findAccountById", "Account.deposit"],
+      "calledBy": ["BankWindow.adjustSelectedAccount"]
+    },
+    {
+      "id": "Bank.withdrawFromAccount",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "bool Bank::withdrawFromAccount(int accountId, double amount)",
+      "parameters": ["accountId", "amount"],
+      "operatesOn": ["Account.balance", "Account.transactions"],
+      "calls": ["Bank.findAccountById", "Account.withdraw"],
+      "calledBy": ["BankWindow.adjustSelectedAccount"]
+    },
+    {
+      "id": "Bank.printAccountHistory",
+      "scope": "Bank",
+      "file": "core/Bank.cpp",
+      "signature": "void Bank::printAccountHistory(int accountId)",
+      "parameters": ["accountId"],
+      "operatesOn": ["Account.transactions"],
+      "calls": ["Bank.findAccountById", "Account.printHistory", "std::cout"],
+      "calledBy": []
+    },
+    {
+      "id": "Client.constructor",
+      "scope": "Client",
+      "file": "models/Client.cpp",
+      "signature": "Client::Client(int id, ..., const std::string& role)",
+      "parameters": ["id", "firstName", "lastName", "birthNumber", "address", "phone", "email", "password", "role"],
+      "operatesOn": ["Client fields"],
+      "calls": [],
+      "calledBy": ["Bank.registerClient", "Bank.ensureDefaultAdmin", "FileService.loadBank"]
+    },
+    {
+      "id": "Client.getters",
+      "scope": "Client",
+      "file": "models/Client.cpp",
+      "signature": "getId/getFirstName/getLastName/getBirthNumber/getAddress/getPhone/getEmail/getPassword/getRole",
+      "parameters": [],
+      "operatesOn": ["Client fields"],
+      "calls": [],
+      "calledBy": ["Bank", "BankWindow", "FileService"]
+    },
+    {
+      "id": "Client.isAdmin",
+      "scope": "Client",
+      "file": "models/Client.cpp",
+      "signature": "bool Client::isAdmin() const",
+      "parameters": [],
+      "operatesOn": ["role"],
+      "calls": ["std::string operator=="],
+      "calledBy": ["BankWindow.login"]
+    },
+    {
+      "id": "Client.checkPassword",
+      "scope": "Client",
+      "file": "models/Client.cpp",
+      "signature": "bool Client::checkPassword(const std::string& password) const",
+      "parameters": ["password"],
+      "operatesOn": ["this->password"],
+      "calls": ["std::string operator=="],
+      "calledBy": ["Bank.authenticateClient"]
+    },
+    {
+      "id": "Client.addAccountId",
+      "scope": "Client",
+      "file": "models/Client.cpp",
+      "signature": "void Client::addAccountId(int accountId)",
+      "parameters": ["accountId"],
+      "operatesOn": ["accountIds vector"],
+      "calls": ["Client.hasAccountId", "std::vector<int>::push_back"],
+      "calledBy": ["Bank.createCheckingAccountForClient", "Bank.createSavingsAccountForClient", "FileService.loadBank"]
+    },
+    {
+      "id": "Client.removeAccountId",
+      "scope": "Client",
+      "file": "models/Client.cpp",
+      "signature": "void Client::removeAccountId(int accountId)",
+      "parameters": ["accountId"],
+      "operatesOn": ["accountIds vector"],
+      "calls": ["std::remove", "std::vector<int>::erase"],
+      "calledBy": ["Bank.detachAccountFromClients"]
+    },
+    {
+      "id": "Client.hasAccountId",
+      "scope": "Client",
+      "file": "models/Client.cpp",
+      "signature": "bool Client::hasAccountId(int accountId) const",
+      "parameters": ["accountId"],
+      "operatesOn": ["accountIds vector"],
+      "calls": ["std::find"],
+      "calledBy": ["Client.addAccountId", "Bank.deleteClientAccount"]
+    },
+    {
+      "id": "Client.getAccountIds",
+      "scope": "Client",
+      "file": "models/Client.cpp",
+      "signature": "const std::vector<int>& Client::getAccountIds() const",
+      "parameters": [],
+      "operatesOn": ["accountIds vector"],
+      "calls": [],
+      "calledBy": ["BankWindow.refreshAdminAccounts", "BankWindow.refreshAdminClients", "BankWindow.refreshUserAccounts", "BankWindow.refreshUserPanel", "FileService.saveBank"]
+    },
+    {
+      "id": "Account.constructor",
+      "scope": "Account",
+      "file": "models/Account.cpp",
+      "signature": "Account::Account(int id, double initialBalance)",
+      "parameters": ["id", "initialBalance"],
+      "operatesOn": ["id", "balance", "frozen"],
+      "calls": [],
+      "calledBy": ["CheckingAccount.constructor", "SavingsAccount.constructor"]
+    },
+    {
+      "id": "Account.gettersAndSetFrozen",
+      "scope": "Account",
+      "file": "models/Account.cpp",
+      "signature": "getId/getBalance/isFrozen/setFrozen/getTransactions",
+      "parameters": ["frozen for setFrozen"],
+      "operatesOn": ["id", "balance", "frozen", "transactions"],
+      "calls": [],
+      "calledBy": ["Bank", "BankWindow", "FileService", "Account.printHistory"]
+    },
+    {
+      "id": "Account.deposit",
+      "scope": "Account",
+      "file": "models/Account.cpp",
+      "signature": "bool Account::deposit(double amount)",
+      "parameters": ["amount"],
+      "operatesOn": ["balance", "transactions"],
+      "calls": ["Account.deposit(amount, -1)"],
+      "calledBy": ["Bank.depositToAccount", "SavingsAccount.applyInterest"]
+    },
+    {
+      "id": "Account.depositWithOther",
+      "scope": "Account",
+      "file": "models/Account.cpp",
+      "signature": "bool Account::deposit(double amount, int otherAccId)",
+      "parameters": ["amount", "otherAccId"],
+      "operatesOn": ["frozen", "balance", "transactions"],
+      "calls": ["Account.nextTransactionId", "Transaction.constructor", "std::vector<Transaction>::push_back"],
+      "calledBy": ["Account.deposit", "Bank.transfer"]
+    },
+    {
+      "id": "Account.withdraw",
+      "scope": "Account",
+      "file": "models/Account.cpp",
+      "signature": "bool Account::withdraw(double amount)",
+      "parameters": ["amount"],
+      "operatesOn": ["balance", "transactions"],
+      "calls": ["Account.withdraw(amount, -1)"],
+      "calledBy": ["Bank.withdrawFromAccount"]
+    },
+    {
+      "id": "Account.withdrawWithOther",
+      "scope": "Account",
+      "file": "models/Account.cpp",
+      "signature": "bool Account::withdraw(double amount, int otherAccId)",
+      "parameters": ["amount", "otherAccId"],
+      "operatesOn": ["frozen", "balance", "transactions"],
+      "calls": ["Account.nextTransactionId", "Transaction.constructor", "std::vector<Transaction>::push_back"],
+      "calledBy": ["Account.withdraw", "Bank.transfer"]
+    },
+    {
+      "id": "Account.addTransaction",
+      "scope": "Account",
+      "file": "models/Account.cpp",
+      "signature": "void Account::addTransaction(const Transaction& transaction)",
+      "parameters": ["transaction"],
+      "operatesOn": ["transactions vector"],
+      "calls": ["std::vector<Transaction>::push_back"],
+      "calledBy": ["FileService.loadBank", "CheckingAccount.withdraw"]
+    },
+    {
+      "id": "Account.printHistory",
+      "scope": "Account",
+      "file": "models/Account.cpp",
+      "signature": "void Account::printHistory() const",
+      "parameters": [],
+      "operatesOn": ["transactions vector", "std::cout"],
+      "calls": ["Account.getTransactions", "Transaction getters", "TimeUtils.formatTime", "std::cout"],
+      "calledBy": ["Bank.printAccountHistory"]
+    },
+    {
+      "id": "Account.nextTransactionId",
+      "scope": "Account",
+      "file": "models/Account.cpp",
+      "signature": "int Account::nextTransactionId() const",
+      "parameters": [],
+      "operatesOn": ["transactions.size()"],
+      "calls": ["std::vector<Transaction>::size"],
+      "calledBy": ["Account.depositWithOther", "Account.withdrawWithOther", "CheckingAccount.withdrawWithOther"]
+    },
+    {
+      "id": "CheckingAccount.constructor",
+      "scope": "CheckingAccount",
+      "file": "models/CheckingAcc.cpp",
+      "signature": "CheckingAccount::CheckingAccount(int id, double initialBalance)",
+      "parameters": ["id", "initialBalance"],
+      "operatesOn": ["Account base fields"],
+      "calls": ["Account.constructor"],
+      "calledBy": ["Bank.createCheckingAccount", "FileService.loadBank"]
+    },
+    {
+      "id": "CheckingAccount.getType",
+      "scope": "CheckingAccount",
+      "file": "models/CheckingAcc.cpp",
+      "signature": "std::string CheckingAccount::getType() const",
+      "parameters": [],
+      "operatesOn": [],
+      "calls": [],
+      "calledBy": ["BankWindow", "FileService.saveBank"]
+    },
+    {
+      "id": "CheckingAccount.withdraw",
+      "scope": "CheckingAccount",
+      "file": "models/CheckingAcc.cpp",
+      "signature": "bool CheckingAccount::withdraw(double amount)",
+      "parameters": ["amount"],
+      "operatesOn": ["balance", "transactions"],
+      "calls": ["CheckingAccount.withdrawWithOther"],
+      "calledBy": ["Bank.withdrawFromAccount"]
+    },
+    {
+      "id": "CheckingAccount.withdrawWithOther",
+      "scope": "CheckingAccount",
+      "file": "models/CheckingAcc.cpp",
+      "signature": "bool CheckingAccount::withdraw(double amount, int otherAccId)",
+      "parameters": ["amount", "otherAccId"],
+      "operatesOn": ["frozen", "balance", "transactions"],
+      "calls": ["Account.isFrozen", "Account.nextTransactionId", "Transaction.constructor", "Account.addTransaction"],
+      "calledBy": ["CheckingAccount.withdraw", "Bank.transfer through virtual dispatch"]
+    },
+    {
+      "id": "SavingsAccount.constructor",
+      "scope": "SavingsAccount",
+      "file": "models/SavingsAcc.cpp",
+      "signature": "SavingsAccount::SavingsAccount(int id, double initialBalance, double interestRate)",
+      "parameters": ["id", "initialBalance", "interestRate"],
+      "operatesOn": ["Account base fields", "interestRate"],
+      "calls": ["Account.constructor"],
+      "calledBy": ["Bank.createSavingsAccount", "FileService.loadBank"]
+    },
+    {
+      "id": "SavingsAccount.applyInterest",
+      "scope": "SavingsAccount",
+      "file": "models/SavingsAcc.cpp",
+      "signature": "void SavingsAccount::applyInterest()",
+      "parameters": [],
+      "operatesOn": ["balance", "interestRate", "transactions"],
+      "calls": ["Account.deposit"],
+      "calledBy": ["BankWindow.applyInterestToSelected"]
+    },
+    {
+      "id": "SavingsAccount.getInterestRate",
+      "scope": "SavingsAccount",
+      "file": "models/SavingsAcc.cpp",
+      "signature": "double SavingsAccount::getInterestRate() const",
+      "parameters": [],
+      "operatesOn": ["interestRate"],
+      "calls": [],
+      "calledBy": ["FileService.saveBank"]
+    },
+    {
+      "id": "SavingsAccount.getType",
+      "scope": "SavingsAccount",
+      "file": "models/SavingsAcc.cpp",
+      "signature": "std::string SavingsAccount::getType() const",
+      "parameters": [],
+      "operatesOn": [],
+      "calls": [],
+      "calledBy": ["BankWindow", "FileService.saveBank"]
+    },
+    {
+      "id": "Transaction.constructor",
+      "scope": "Transaction",
+      "file": "models/Transaction.cpp",
+      "signature": "Transaction::Transaction(int id, TransactionType type, double amount, int otherAccId, std::time_t timestamp)",
+      "parameters": ["id", "type", "amount", "otherAccId", "timestamp"],
+      "operatesOn": ["Transaction fields"],
+      "calls": [],
+      "calledBy": ["Account.depositWithOther", "Account.withdrawWithOther", "CheckingAccount.withdrawWithOther", "FileService.loadBank"]
+    },
+    {
+      "id": "Transaction.getters",
+      "scope": "Transaction",
+      "file": "models/Transaction.cpp",
+      "signature": "getId/getType/getAmount/getOtherAccId/getTimestamp",
+      "parameters": [],
+      "operatesOn": ["Transaction fields"],
+      "calls": [],
+      "calledBy": ["Account.printHistory", "BankWindow.buildHistoryText", "FileService.saveBank"]
+    },
+    {
+      "id": "FileService.split",
+      "scope": "anonymous namespace",
+      "file": "services/FileService.cpp",
+      "signature": "std::vector<std::string> split(const std::string& line, char delimiter)",
+      "parameters": ["line", "delimiter"],
+      "operatesOn": ["line text"],
+      "calls": ["std::stringstream", "std::getline", "std::vector<std::string>::push_back"],
+      "calledBy": ["FileService.loadBank"]
+    },
+    {
+      "id": "FileService.joinAccountIds",
+      "scope": "anonymous namespace",
+      "file": "services/FileService.cpp",
+      "signature": "std::string joinAccountIds(const std::vector<int>& accountIds)",
+      "parameters": ["accountIds"],
+      "operatesOn": ["Client account IDs"],
+      "calls": ["std::ostringstream"],
+      "calledBy": ["FileService.saveBank"]
+    },
+    {
+      "id": "FileService.transactionTypeToString",
+      "scope": "anonymous namespace",
+      "file": "services/FileService.cpp",
+      "signature": "std::string transactionTypeToString(TransactionType type)",
+      "parameters": ["type"],
+      "operatesOn": ["TransactionType enum"],
+      "calls": [],
+      "calledBy": ["FileService.saveBank"]
+    },
+    {
+      "id": "FileService.transactionTypeFromString",
+      "scope": "anonymous namespace",
+      "file": "services/FileService.cpp",
+      "signature": "TransactionType transactionTypeFromString(const std::string& value)",
+      "parameters": ["value"],
+      "operatesOn": ["serialized transaction type text"],
+      "calls": ["std::string operator=="],
+      "calledBy": ["FileService.loadBank"]
+    },
+    {
+      "id": "FileService.saveBank",
+      "scope": "FileService",
+      "file": "services/FileService.cpp",
+      "signature": "bool FileService::saveBank(const Bank& bank, const std::string& filename)",
+      "parameters": ["bank", "filename"],
+      "operatesOn": ["accounts.txt", "bank clients", "bank accounts", "transactions"],
+      "calls": ["std::ofstream", "Bank.getAccounts", "std::unique_ptr::get", "Account getters", "dynamic_cast<const SavingsAccount*>", "SavingsAccount.getInterestRate", "Transaction getters", "FileService.transactionTypeToString", "Bank.getClients", "Client getters", "Client.getAccountIds", "FileService.joinAccountIds"],
+      "calledBy": ["BankWindow.saveAll"]
+    },
+    {
+      "id": "FileService.loadBank",
+      "scope": "FileService",
+      "file": "services/FileService.cpp",
+      "signature": "bool FileService::loadBank(Bank& bank, const std::string& filename)",
+      "parameters": ["bank", "filename"],
+      "operatesOn": ["accounts.txt", "bank clients", "bank accounts", "pending client-account links"],
+      "calls": ["std::ifstream", "Bank.clear", "std::getline", "FileService.split", "std::stoi", "std::stod", "std::stoll", "std::make_unique<CheckingAccount>", "std::make_unique<SavingsAccount>", "Account.setFrozen", "Bank.addAccount", "Bank.findAccountById", "Account.addTransaction", "Transaction.constructor", "FileService.transactionTypeFromString", "Client.constructor", "Bank.addClient", "Bank.findClientById", "Client.addAccountId"],
+      "calledBy": ["BankWindow.loadInitialData"]
+    },
+    {
+      "id": "InputValidator.isValidName",
+      "scope": "InputValidator",
+      "file": "services/InputValidator.cpp",
+      "signature": "bool InputValidator::isValidName(const std::string& value)",
+      "parameters": ["value"],
+      "operatesOn": ["registration firstName/lastName"],
+      "calls": ["std::regex_match"],
+      "calledBy": ["BankWindow.registerClient"]
+    },
+    {
+      "id": "InputValidator.isValidBirthNumber",
+      "scope": "InputValidator",
+      "file": "services/InputValidator.cpp",
+      "signature": "bool InputValidator::isValidBirthNumber(const std::string& value)",
+      "parameters": ["value"],
+      "operatesOn": ["registration birthNumber"],
+      "calls": ["std::regex_match"],
+      "calledBy": ["BankWindow.registerClient"]
+    },
+    {
+      "id": "InputValidator.isValidAddress",
+      "scope": "InputValidator",
+      "file": "services/InputValidator.cpp",
+      "signature": "bool InputValidator::isValidAddress(const std::string& value)",
+      "parameters": ["value"],
+      "operatesOn": ["registration address"],
+      "calls": ["std::regex_match"],
+      "calledBy": ["BankWindow.registerClient"]
+    },
+    {
+      "id": "InputValidator.isValidPhone",
+      "scope": "InputValidator",
+      "file": "services/InputValidator.cpp",
+      "signature": "bool InputValidator::isValidPhone(const std::string& value)",
+      "parameters": ["value"],
+      "operatesOn": ["registration phone"],
+      "calls": ["std::regex_match"],
+      "calledBy": ["BankWindow.registerClient"]
+    },
+    {
+      "id": "InputValidator.isValidEmail",
+      "scope": "InputValidator",
+      "file": "services/InputValidator.cpp",
+      "signature": "bool InputValidator::isValidEmail(const std::string& value)",
+      "parameters": ["value"],
+      "operatesOn": ["registration email"],
+      "calls": ["std::regex_match"],
+      "calledBy": ["BankWindow.registerClient"]
+    },
+    {
+      "id": "InputValidator.isValidPassword",
+      "scope": "InputValidator",
+      "file": "services/InputValidator.cpp",
+      "signature": "bool InputValidator::isValidPassword(const std::string& value)",
+      "parameters": ["value"],
+      "operatesOn": ["registration password"],
+      "calls": ["std::regex_match"],
+      "calledBy": ["BankWindow.registerClient"]
+    },
+    {
+      "id": "IdGenerator.getNextClientId",
+      "scope": "IdGenerator",
+      "file": "utils/IdGenerator.cpp",
+      "signature": "int IdGenerator::getNextClientId()",
+      "parameters": [],
+      "operatesOn": ["static clientId"],
+      "calls": ["post-increment"],
+      "calledBy": ["Bank.registerClient", "Bank.ensureDefaultAdmin"]
+    },
+    {
+      "id": "IdGenerator.getNextAccountId",
+      "scope": "IdGenerator",
+      "file": "utils/IdGenerator.cpp",
+      "signature": "int IdGenerator::getNextAccountId()",
+      "parameters": [],
+      "operatesOn": ["static accountId"],
+      "calls": ["post-increment"],
+      "calledBy": ["Bank.createCheckingAccount", "Bank.createSavingsAccount"]
+    },
+    {
+      "id": "IdGenerator.ensureNextClientIdAfter",
+      "scope": "IdGenerator",
+      "file": "utils/IdGenerator.cpp",
+      "signature": "void IdGenerator::ensureNextClientIdAfter(int id)",
+      "parameters": ["id"],
+      "operatesOn": ["static clientId"],
+      "calls": [],
+      "calledBy": ["Bank.addClient"]
+    },
+    {
+      "id": "IdGenerator.ensureNextAccountIdAfter",
+      "scope": "IdGenerator",
+      "file": "utils/IdGenerator.cpp",
+      "signature": "void IdGenerator::ensureNextAccountIdAfter(int id)",
+      "parameters": ["id"],
+      "operatesOn": ["static accountId"],
+      "calls": [],
+      "calledBy": ["Bank.addAccount"]
+    },
+    {
+      "id": "TimeUtils.formatTime",
+      "scope": "TimeUtils",
+      "file": "utils/TimeUtils.cpp",
+      "signature": "std::string TimeUtils::formatTime(std::time_t timestamp)",
+      "parameters": ["timestamp"],
+      "operatesOn": ["timestamp", "std::tm", "formatted date/time string"],
+      "calls": ["std::localtime", "std::ostringstream", "std::put_time"],
+      "calledBy": ["Account.printHistory", "BankWindow.buildHistoryText"]
+    }
+  ],
+  "highLevelCallChains": {
+    "applicationStartup": [
+      "main.WinMain",
+      "BankWindow.runBankWindow",
+      "BankWindow.windowProcedure",
+      "BankWindow.loadInitialData",
+      "FileService.loadBank",
+      "Bank.ensureDefaultAdmin",
+      "BankWindow.showStartPanel"
+    ],
+    "registration": [
+      "BankWindow.windowProcedure",
+      "BankWindow.registerClient",
+      "InputValidator.isValidName",
+      "InputValidator.isValidBirthNumber",
+      "InputValidator.isValidAddress",
+      "InputValidator.isValidPhone",
+      "InputValidator.isValidEmail",
+      "InputValidator.isValidPassword",
+      "Bank.registerClient",
+      "Bank.createCheckingAccountForClient",
+      "Bank.createCheckingAccount",
+      "Bank.addAccount",
+      "Client.addAccountId",
+      "BankWindow.saveAll",
+      "FileService.saveBank"
+    ],
+    "login": [
+      "BankWindow.windowProcedure",
+      "BankWindow.login",
+      "Bank.authenticateClient",
+      "Bank.findClientByEmail",
+      "Client.checkPassword",
+      "Client.isAdmin",
+      "BankWindow.showAdminPanel or BankWindow.showUserPanel"
+    ],
+    "adminCreatesAccount": [
+      "BankWindow.windowProcedure",
+      "BankWindow.addCheckingAccount or BankWindow.addSavingsAccount",
+      "BankWindow.selectedAdminClient",
+      "Bank.createCheckingAccountForClient or Bank.createSavingsAccountForClient",
+      "Bank.addAccount",
+      "Client.addAccountId",
+      "BankWindow.saveAll",
+      "FileService.saveBank"
+    ],
+    "adminDeletesAccount": [
+      "BankWindow.windowProcedure",
+      "BankWindow.deleteSelectedAccount",
+      "Bank.deleteClientAccount",
+      "Client.hasAccountId",
+      "Bank.deleteAccount",
+      "Bank.detachAccountFromClients",
+      "Client.removeAccountId",
+      "BankWindow.saveAll",
+      "FileService.saveBank"
+    ],
+    "clientTransfer": [
+      "BankWindow.windowProcedure",
+      "BankWindow.userTransfer",
+      "Bank.transfer",
+      "Bank.findAccountById",
+      "Account.withdraw or CheckingAccount.withdraw",
+      "Account.deposit",
+      "Transaction.constructor",
+      "BankWindow.saveAll",
+      "FileService.saveBank"
+    ]
+  }
+}
